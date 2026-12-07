@@ -27,12 +27,22 @@ jobs:
             file: app/Dockerfile
             target: remote
             image: ghcr.io/${{ github.repository }}
+            platforms: linux/amd64,linux/arm64
             description: Open-source SBOM-based vulnerability management platform.
           - name: backup
             context: .
             file: backup/Dockerfile
             image: ghcr.io/${{ github.repository }}-backup
+            platforms: linux/amd64,linux/arm64
             description: PostgreSQL backup/restore tooling image (pg_dump + openssl).
+          - name: proxy
+            context: caddy
+            file: caddy/Dockerfile
+            image: ghcr.io/${{ github.repository }}-proxy
+            # caddy/Dockerfile downloads the amd64 Go toolchain, so it cannot
+            # cross-build arm64 yet.
+            platforms: linux/amd64
+            description: Caddy + Coraza WAF reverse proxy image.
     steps:
       - uses: actions/checkout@v7
 
@@ -87,7 +97,7 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
           target: ${{ matrix.target }}
-          platforms: linux/amd64,linux/arm64
+          platforms: ${{ matrix.platforms }}
           pull: true
           push: true
           tags: ${{ steps.meta.outputs.tags }}

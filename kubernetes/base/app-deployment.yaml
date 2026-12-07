@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: argus-sbomguard
+    app.kubernetes.io/component: app
+  name: app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argus-sbomguard
+      app.kubernetes.io/component: app
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: argus-sbomguard
+        app.kubernetes.io/component: app
+    spec:
+      containers:
+        - envFrom:
+            - configMapRef:
+                name: argus-public-config
+            - secretRef:
+                name: argus-env
+          image: ghcr.io/trottomv/argus-sbomguard:1.0
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            failureThreshold: 3
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+          name: argussbomguard-app
+          ports:
+            - containerPort: 8000
+              protocol: TCP
+            - containerPort: 50051
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: "1"
+              memory: "536870912"
+      restartPolicy: Always

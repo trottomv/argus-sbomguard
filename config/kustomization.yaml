@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Shared runtime config files (also mounted by the compose stack). This
+# kustomization turns them into the ConfigMaps the k8s base references, so the
+# raw files stay out of kubernetes/ and remain the single source of truth.
+configMapGenerator:
+  - name: otel-config
+    files:
+      - config.yaml=otel-config.yaml
+  - name: rabbitmq-config
+    files:
+      - rabbitmq.conf

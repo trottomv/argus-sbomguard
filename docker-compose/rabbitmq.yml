@@ -9,7 +9,7 @@ services:
       RABBITMQ_CONFIG_FILE: /etc/rabbitmq/rabbitmq.conf
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
-      - ../rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
+      - ../config/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
       interval: 10s

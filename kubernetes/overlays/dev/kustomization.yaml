@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Dev overlay.
+#
+#   kubectl kustomize kubernetes/overlays/dev | kubectl apply -f -
+#   # or: kubectl apply -k kubernetes/overlays/dev
+#
+# config.yaml is tracked (non-secret settings). secrets.yaml is gitignored:
+# copy secrets.example.yaml to secrets.yaml and fill in the real values.
+resources:
+  - ../../base
+  - config.yaml
+  - secrets.yaml
+  - jaeger-deployment.yaml
+  - jaeger-service.yaml
+
+# Pin the image per environment (base uses the release tag):
+# images:
+#   - name: ghcr.io/trottomv/argus-sbomguard
+#     newTag: 1.0
+#   - name: ghcr.io/trottomv/argus-sbomguard-backup
+#     newTag: 1.0
+#   - name: ghcr.io/trottomv/argus-sbomguard-proxy
+#     newTag: 1.0

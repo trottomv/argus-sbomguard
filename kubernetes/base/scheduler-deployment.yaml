@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: argus-sbomguard
+    app.kubernetes.io/component: scheduler
+  name: scheduler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argus-sbomguard
+      app.kubernetes.io/component: scheduler
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: argus-sbomguard
+        app.kubernetes.io/component: scheduler
+    spec:
+      containers:
+        - args:
+            - celery
+            - -A
+            - celery_app
+            - beat
+            - --loglevel=info
+          envFrom:
+            - configMapRef:
+                name: argus-public-config
+            - secretRef:
+                name: argus-env
+          image: ghcr.io/trottomv/argus-sbomguard:1.0
+          livenessProbe:
+            exec:
+              command:
+                - python3
+                - -c
+                - import sys; sys.exit(0 if b'beat' in open('/proc/1/cmdline','rb').read() else 1)
+            failureThreshold: 3
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+          name: argussbomguard-scheduler
+          resources:
+            limits:
+              cpu: 500m
+              memory: "134217728"
+      restartPolicy: Always

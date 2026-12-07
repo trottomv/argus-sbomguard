@@ -5,7 +5,7 @@ services:
     command:
       - --config=/etc/otelcol-contrib/config.yaml
     volumes:
-      - ../otel/otel-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+      - ../config/otel-config.yaml:/etc/otelcol-contrib/config.yaml:ro
       - /:/hostfs:ro
       - /proc:/hostfs/proc:ro
       - /sys:/hostfs/sys:ro
