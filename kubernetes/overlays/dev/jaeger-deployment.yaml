@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: argus-sbomguard
+    app.kubernetes.io/component: jaeger
+  name: jaeger
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argus-sbomguard
+      app.kubernetes.io/component: jaeger
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: argus-sbomguard
+        app.kubernetes.io/component: jaeger
+    spec:
+      containers:
+        - env:
+            - name: COLLECTOR_OTLP_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: argus-public-config
+                  key: COLLECTOR_OTLP_ENABLED
+                  optional: true
+          image: jaegertracing/all-in-one:1.76.0
+          name: jaeger
+          ports:
+            - containerPort: 16686
+              protocol: TCP
+            - containerPort: 4318
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 16686
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+      restartPolicy: Always

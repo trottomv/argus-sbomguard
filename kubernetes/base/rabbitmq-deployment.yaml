@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: argus-sbomguard
+    app.kubernetes.io/component: rabbitmq
+  name: rabbitmq
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argus-sbomguard
+      app.kubernetes.io/component: rabbitmq
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: argus-sbomguard
+        app.kubernetes.io/component: rabbitmq
+    spec:
+      securityContext:
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - env:
+            - name: RABBITMQ_CONFIG_FILE
+              valueFrom:
+                configMapKeyRef:
+                  name: argus-public-config
+                  key: RABBITMQ_CONFIG_FILE
+                  optional: true
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: argus-env
+                  key: RABBITMQ_PASSWORD
+            - name: RABBITMQ_DEFAULT_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: argus-public-config
+                  key: RABBITMQ_USER
+            - name: RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS
+              valueFrom:
+                configMapKeyRef:
+                  name: argus-public-config
+                  key: RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS
+                  optional: true
+          image: dhi.io/rabbitmq:4
+          livenessProbe:
+            exec:
+              command:
+                - rabbitmq-diagnostics
+                - check_port_connectivity
+            failureThreshold: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          name: rabbitmq
+          ports:
+            - containerPort: 5672
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /var/lib/rabbitmq
+              name: rabbitmq-data
+            - mountPath: /etc/rabbitmq/rabbitmq.conf
+              name: rabbitmq-config
+              subPath: rabbitmq.conf
+              readOnly: true
+      restartPolicy: Always
+      volumes:
+        - name: rabbitmq-data
+          persistentVolumeClaim:
+            claimName: rabbitmq-data
+        - configMap:
+            name: rabbitmq-config
+          name: rabbitmq-config

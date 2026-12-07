@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argus-public-config
+  labels:
+    app.kubernetes.io/name: argus-sbomguard
+    app.kubernetes.io/component: config
+data:
+  ADMIN_EMAIL: admin@argus.local
+  ALERT_EMAIL_RECIPIENTS: ""
+  ALLOWED_HOSTS: "*"
+  API_KEY_TTL_DAYS: "90"
+  API_RATE_LIMIT: "120"
+  APP_ENV: demo
+  BACKUP_DIR: /backups
+  BACKUP_RETENTION: "7"
+  CELERY_RESULT_BACKEND: rpc://
+  COLLECTOR_OTLP_ENABLED: "true"
+  DISPLAY_TIMEZONE: UTC
+  DOMAIN: localhost
+  GRPC_PORT: "50051"
+  GRYPE_DB_CACHE_DIR: /tmp/.grype_cache
+  LETSENCRYPT_EMAIL: admin@argus.local
+  LOGIN_RATE_LIMIT: "10"
+  LOGIN_TOKEN_EXPIRE_MINUTES: "15"
+  LOG_FORMAT: json
+  LOG_LEVEL: info
+  MCP_ENABLED: "false"
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+  OTEL_FORWARD_ENDPOINT: http://jaeger:4318
+  OTEL_FORWARD_TLS_INSECURE: "true"
+  OTEL_SERVICE_NAME: argus-sbomguard
+  OTEL_TRACES_ENABLED: "true"
+  POSTGRES_DB: argus
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: argus
+  RABBITMQ_CONFIG_FILE: /etc/rabbitmq/rabbitmq.conf
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: -rabbitmq_management agent [disable_metrics_collector:true]
+  RABBITMQ_USER: argus
+  RABBITMQ_VHOST: ""
+  SBOM_RETENTION_DAYS: "365"
+  SESSION_MAX_AGE_HOURS: "1"
+  SHOW_LOGIN_CODE_IN_RESPONSE: "false"
+  SMTP_FROM: noreply@argus.local
+  SMTP_HOST: ""
+  SMTP_PORT: "587"
+  SMTP_USER: ""
+  SNAPSHOT_RETENTION_DAYS: "30"
+  VULN_RESCAN_INTERVAL_SECONDS: "43200"
+  WORKER_CONCURRENCY: "2"

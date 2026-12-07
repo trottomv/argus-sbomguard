@@ -56,6 +56,10 @@ class Settings(BaseSettings):
         )
 
     celery_result_backend: str = "rpc://"
+    # Celery worker concurrency = number of concurrent Grype scans. Lower it to
+    # cut peak memory (each scan loads the vulnerability DB into RAM) on
+    # memory-constrained hosts.
+    worker_concurrency: int = 2
 
     # App
     secret_key: str = _INSECURE_SECRET_KEY

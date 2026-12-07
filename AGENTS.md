@@ -38,7 +38,8 @@ argus-sbomguard/
 ├── .env.example                  # copy to .env before running
 ├── AGENTS.md
 ├── justfile                      # shortcut commands
-├── rabbitmq.conf
+├── config/                       # shared runtime config (otel, rabbitmq)
+├── kubernetes/                   # Kustomize base + overlays
 ├── mkdocs.yml                  # docs config (MkDocs + Material + mike)
 ├── docs/                        # documentation site source
 │   ├── index.md

@@ -19,6 +19,7 @@ celery_app.conf.update(
     task_track_started=True,
     task_acks_late=True,
     worker_prefetch_multiplier=1,
+    worker_concurrency=settings.worker_concurrency,
     beat_schedule={
         "snapshot-metrics-daily": {
             "task": "tasks.snapshot_metrics",

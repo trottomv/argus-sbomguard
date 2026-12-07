@@ -244,3 +244,7 @@ app/protos/generated/
 # Devcontainer
 .devcontainer/
 .docs-venv/
+
+# Kubernetes — deploy env for Compose and the per-overlay secrets manifest
+.env.deploy
+/kubernetes/overlays/*/secrets.yaml
