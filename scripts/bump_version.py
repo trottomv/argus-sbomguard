@@ -18,6 +18,7 @@ so they are not updated here.
 
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,7 +30,7 @@ _VERSION_RE = re.compile(r"^\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$")
 _ENV_APP_VERSION_RE = re.compile(r"^APP_VERSION=.*$", re.MULTILINE)
 _COMPOSE_APP_VERSION_RE = re.compile(r"\$\{APP_VERSION:-[^}]+\}")
 _OPENAPI_VERSION_RE = re.compile(
-    r'"title"\s*:\s*"[^"]*"\s*,\s*"version"\s*:\s*"([^"]+)"', re.DOTALL
+    r'("title"\s*:\s*"[^"]*"\s*,\s*"version"\s*:\s*")([^"]+)(")', re.DOTALL
 )
 
 
@@ -41,14 +42,21 @@ def _read_previous_version() -> str:
     match = _OPENAPI_VERSION_RE.search(OPENAPI.read_text())
     if not match:
         raise SystemExit(f"could not find info.version in {OPENAPI.name}")
-    return match.group(1).strip()
+    return match.group(2).strip()
 
 
-def _replace(path: Path, pattern: re.Pattern[str], replacement: str) -> None:
+def _replace(
+    path: Path,
+    pattern: re.Pattern[str],
+    replacement: str | Callable[[re.Match[str]], str],
+) -> None:
     text = path.read_text()
     new_text, count = pattern.subn(replacement, text)
     if count == 0:
         print(f"warning: no match in {path.name}", file=sys.stderr)
+        return
+    if new_text == text:
+        print(f"{path.name}: already up to date")
         return
     path.write_text(new_text)
     print(f"{path.name}: {count} occurrence(s) updated")
@@ -63,10 +71,10 @@ def main() -> int:
     old_version = _read_previous_version()
     if old_version == new_version:
         print(f"app/VERSION.md already at {new_version}")
-        return 0
+    else:
+        print(f"{VERSION_FILE.name}: {old_version} -> {new_version}")
 
     new_major_minor = _major_minor(new_version)
-    print(f"{VERSION_FILE.name}: {old_version} -> {new_version}")
 
     _replace(ENV_EXAMPLE, _ENV_APP_VERSION_RE, f"APP_VERSION={new_major_minor}")
     _replace(
@@ -76,8 +84,8 @@ def main() -> int:
     )
     _replace(
         OPENAPI,
-        re.compile(re.escape(f'"version": "{old_version}"')),
-        f'"version": "{new_version}"',
+        _OPENAPI_VERSION_RE,
+        lambda match: f"{match.group(1)}{new_version}{match.group(3)}",
     )
 
     return 0
