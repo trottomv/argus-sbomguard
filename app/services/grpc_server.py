@@ -50,10 +50,10 @@ class AuthInterceptor(grpc.aio.ServerInterceptor):
 
 
 def _rejecting_handler(code: grpc.StatusCode, detail: str):
-    async def handler(request, context):
+    async def abort(request, context):
         await context.abort(code, detail)
 
-    return handler
+    return grpc.unary_unary_rpc_method_handler(abort)
 
 
 class SBOMServiceServicer(BaseServicer):

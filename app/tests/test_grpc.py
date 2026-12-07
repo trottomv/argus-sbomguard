@@ -359,11 +359,45 @@ class TestAuthInterceptor:
             assert key is not None
             assert key.last_used_at is not None
 
+    @pytest_asyncio.fixture
+    async def auth_grpc_client(self, db_session):
+        session_factory = async_sessionmaker(db_session.bind, expire_on_commit=False)
+        server = grpc.aio.server(interceptors=[AuthInterceptor(session_factory=session_factory)])
+        add_SBOMServiceServicer_to_server(
+            SBOMServiceServicer(session_factory=session_factory), server
+        )
+        port = server.add_insecure_port("localhost:0")
+        await server.start()
+
+        channel = grpc.aio.insecure_channel(f"localhost:{port}")
+        try:
+            yield SBOMServiceStub(channel)
+        finally:
+            await channel.close()
+            await server.stop(5)
+
+    @pytest.mark.asyncio
+    async def test_missing_metadata_returns_unauthenticated(self, auth_grpc_client):
+        with pytest.raises(grpc.aio.AioRpcError) as exc:
+            await auth_grpc_client.UploadSBOM(UploadRequest(sbom_json=b"{}"))
+        assert exc.value.code() == grpc.StatusCode.UNAUTHENTICATED
+
+    @pytest.mark.asyncio
+    async def test_invalid_key_returns_unauthenticated(self, auth_grpc_client):
+        with pytest.raises(grpc.aio.AioRpcError) as exc:
+            await auth_grpc_client.UploadSBOM(
+                UploadRequest(sbom_json=b"{}"),
+                metadata=(("authorization", "Bearer argus_bad"),),
+            )
+        assert exc.value.code() == grpc.StatusCode.UNAUTHENTICATED
+
     @pytest.mark.asyncio
     async def test_rejecting_handler_aborts(self):
         context = AsyncMock()
         handler = _rejecting_handler(grpc.StatusCode.UNAUTHENTICATED, "nope")
-        await handler(None, context)
+        assert handler.request_streaming is False
+        assert handler.response_streaming is False
+        await handler.unary_unary(None, context)
         context.abort.assert_awaited_once_with(grpc.StatusCode.UNAUTHENTICATED, "nope")
 
 
