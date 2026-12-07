@@ -34,6 +34,31 @@ services:
       - .env
     restart: unless-stopped
 
+  # One-shot init: the runtime runs as the non-root `nonroot` user, but named
+  # volumes keep the ownership they were seeded with. Re-chown the Grype cache
+  # volume (which may come from an older release that ran as appuser/100) before
+  # the worker starts. Runs as root, then exits; the worker waits for it.
+  grype-cache-init:
+    image: ghcr.io/trottomv/argus-sbomguard:${APP_VERSION:-1.0.7}
+    user: "0:0"
+    entrypoint: ["/usr/bin/python3"]
+    environment:
+      GRYPE_DB_CACHE_DIR: ${GRYPE_DB_CACHE_DIR:-/tmp/.grype_cache}
+    volumes:
+      - grype_cache:${GRYPE_DB_CACHE_DIR:-/tmp/.grype_cache}
+    command:
+      - -c
+      - |
+        import os, pwd
+        user = pwd.getpwnam("nonroot")
+        path = os.environ["GRYPE_DB_CACHE_DIR"]
+        os.makedirs(path, exist_ok=True)
+        os.chown(path, user.pw_uid, user.pw_gid)
+        for root, dirs, files in os.walk(path):
+            for name in dirs + files:
+                os.chown(os.path.join(root, name), user.pw_uid, user.pw_gid, follow_symlinks=False)
+    restart: "no"
+
   worker:
     image: ghcr.io/trottomv/argus-sbomguard:${APP_VERSION:-1.0}
     pull_policy: ${PULL_POLICY:-always}
@@ -43,7 +68,10 @@ services:
           memory: ${WORKER_MEM_LIMIT:-1024M}
           cpus: ${WORKER_CPU_LIMIT:-2.0}
     volumes:
-      - grype_cache:/home/appuser/.cache/grype
+      - grype_cache:${GRYPE_DB_CACHE_DIR:-/tmp/.grype_cache}
+    depends_on:
+      grype-cache-init:
+        condition: service_completed_successfully
     env_file:
       - .env
     restart: unless-stopped
@@ -63,4 +91,6 @@ services:
 volumes:
   # Persist the Grype vulnerability DB (~150 MB) across worker recreates, so it
   # is downloaded and imported once instead of on every container restart.
+  # `grype-cache-init` re-chowns it to the runtime user (`nonroot`) on every
+  # start, so volumes created by older appuser-based releases keep working.
   grype_cache:

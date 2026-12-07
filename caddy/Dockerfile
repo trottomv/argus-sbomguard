@@ -6,7 +6,7 @@ ARG CADDY_RATELIMIT_VERSION=v0.1.0
 ARG GO_VERSION=1.27.4
 ARG GO_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
 
-FROM dhi.io/caddy:2-debian-dev@sha256:cf2bddc2fc2f5e2bdef4983fa240308b2400462bcf9f00a2b9ef409e11c6fd27 AS builder
+FROM dhi.io/caddy:2-debian-dev@sha256:42e043eb32ee72130f9e186c39e115aa31e9f2f810dd8a6aa573e98385f6cec6 AS builder
 
 ARG GO_VERSION
 ARG GO_SHA256
@@ -60,7 +60,7 @@ RUN mkdir -p /etc/caddy/crs /data /config && \
     cp /etc/caddy/crs/crs-setup.conf.example /etc/caddy/crs/crs-setup.conf && \
     chown -R 65532:65532 /data /config
 
-FROM dhi.io/caddy:2@sha256:630b590767aef8c68030a991e58618680b024d56d2d838526f60ee9dbae87a7a
+FROM dhi.io/caddy:2@sha256:d67b7562a326376821719201de02f46bcc900f890be22c179c3cef8cbb1d2699
 
 COPY --from=builder /usr/bin/caddy /usr/local/bin/caddy
 COPY --from=crs /etc/caddy/crs /etc/caddy/crs

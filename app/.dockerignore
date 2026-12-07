@@ -1,4 +1,7 @@
 __pycache__
+.coverage
+.hypothesis
+.schemathesis
 .env
 .git
 .mypy_cache
@@ -7,6 +10,10 @@ __pycache__
 .tox/
 .venv
 *.egg-info
+celerybeat-schedule
+celerybeat-schedule-shm
+celerybeat-schedule-wal
+celerybeat.pid
 *.pyc
 dist/
 node_modules

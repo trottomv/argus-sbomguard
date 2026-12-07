@@ -29,7 +29,7 @@ services:
     environment:
       # Grype writes its vulnerability DB cache here. The remote stack mounts a
       # named volume at this path so the DB survives worker recreates.
-      GRYPE_DB_CACHE_DIR: /home/appuser/.cache/grype
+      GRYPE_DB_CACHE_DIR: ${GRYPE_DB_CACHE_DIR:-/tmp/.grype_cache}
     depends_on:
       postgres:
         condition: service_healthy
@@ -47,7 +47,6 @@ services:
         max-size: ${LOG_MAX_SIZE:-10m}
         max-file: ${LOG_MAX_FILE:-3}
     restart: on-failure
-    user: appuser
 
   scheduler:
     image: argussbomguard:${APP_ENV:-development}
@@ -69,4 +68,3 @@ services:
         max-size: ${LOG_MAX_SIZE:-10m}
         max-file: ${LOG_MAX_FILE:-3}
     restart: on-failure
-    user: appuser

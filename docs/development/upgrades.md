@@ -92,6 +92,14 @@ docker compose pull
 docker compose up -d
 ```
 
+!!! note "Grype DB cache volume (runtime user change)"
+    The runtime image now runs as the DHI non-root user `nonroot` instead of
+    `appuser`. The remote stack runs a one-shot `grype-cache-init` service that
+    re-chowns the existing `grype_cache` volume to `nonroot` before the worker
+    starts, so upgrades keep the cached DB and need no manual step. Any external
+    compose override or script that still sets `user: appuser` against this
+    image must be updated: that user no longer exists at runtime.
+
 Watch the `app` logs for the migration step:
 
 ```bash
